@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Film Detalları</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="text-[#f8fafc] m-0 p-[20px]">
+
+    <div class="container max-w-[1000px] my-[50px] mx-auto bg-[#1e293b] p-[40px] rounded-[20px] border border-[#334155] shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+        
+        <a href="index.html" class="text-[#94a3b8] no-underline inline-block mb-[30px] font-medium transition-all hover:text-[#38bdf8] hover:-translate-x-[5px]">← Back</a>
+
+        <div class="movie-header grid grid-cols-1 md:grid-cols-[300px_1fr] gap-[40px] mb-[40px] items-start ">
+            <div class="poster-container relative rounded-[15px] overflow-hidden border-2 border-[#334155]">
+                <img id="poster" src="" class="w-full h-[450px] object-cover block">
+            </div>
+            
+            <div class="movie-details">
+                <h1 id="title" class="text-[48px] m-0 mb-[15px] text-[#38bdf8] font-bold leading-tight">Loading...</h1>
+                <div class="info-block mt-8">
+                    <div class="text-[#94a3b8] text-[13px] uppercase tracking-wider">Year / RATING</div>
+                </div>
+                <div class="meta-info text-[18px] text-[#94a3b8] mb-[-6px] mt-[5px]  items-center ">
+                    <span id="year" class="text-white"></span>
+                    <span class="text-[#334155]"> | </span>
+                    <span class="text-yellow-500 font-bold">★ <span id="rating" class="text-white ml-1"></span></span>
+                </div>
+                <div class="info-block mt-4">
+                    <div class="text-[#94a3b8] text-[13px] uppercase tracking-wider">Genre</div>
+                    <div id="genre" class="text-[18px] font-medium mt-1"></div>
+                </div>
+                <div class="info-block mt-4">
+                    <div class="text-[#94a3b8] text-[13px] uppercase tracking-wider">Added</div>
+                    <div id="date" class="text-[18px] font-medium mt-1"></div>
+                </div>
+            </div>
+            <a id="watchBtn" href="#" target="_blank" class="hidden btn-watch inline-flex items-center justify-center gap-3 text-white py-[18px] px-[35px] rounded-[10px] font-bold uppercase tracking-wider transition-all hover:scale-105">WATCH NOW</a>
+        </div>
+
+        <div class="description-section border-t border-[#334155] pt-[30px]">
+            <h3 class="text-[24px] mb-[15px] font-bold text-[#38bdf8]">Film Description</h3>
+            <textarea id="descText" rows="6" class="w-full bg-[#0f172a] text-white border border-[#334155] p-[25px] rounded-[15px] text-[18px] focus:border-[#38bdf8] outline-none transition-all" placeholder="Empty..."></textarea>
+            <div class="flex justify-end mt-[25px]">
+                <button id="updateBtn" class="bg-[#38bdf8] text-[#0f172a] py-[15px] px-[40px] rounded-[10px] font-bold transition-all hover:bg-white" onclick="updateMovieData('desc')">Submit</button>
+            </div>
+        </div>
+
+        <div id="criticSection" class="hidden mt-[40px] border-t border-[#38bdf8]/30 pt-[30px]">
+            <h3 class="text-[24px] mb-[15px] font-bold text-[#38bdf8]">Critic Comment</h3>
+            <textarea id="criticComment" rows="4" class="w-full bg-[#0f172a] text-white border border-[#334155] p-[20px] rounded-[15px] text-[16px] focus:border-[#38bdf8] outline-none" placeholder="Empty..."></textarea>
+            <div class="flex justify-end mt-[15px]">
+                <button class="bg-[#38bdf8] text-[#0f172a] py-[12px] px-[35px] rounded-[8px] font-bold hover:bg-white transition-all" onclick="updateMovieData('review')">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const API_URL = "https://localhost:7145/api/movies"; 
+    const urlParams = new URLSearchParams(window.location.search);
+    const movieId = urlParams.get('id');
+    let movieData = null;
+
+    async function loadMovie() {
+        try {
+            const res = await fetch(`${API_URL}/${movieId}`);
+            if (!res.ok) throw new Error("Film not found");
+            movieData = await res.json();
+
+            document.getElementById("title").innerText = movieData.title;
+            document.getElementById("genre").innerText = movieData.genre;
+            document.getElementById("year").innerText = movieData.year;
+            document.getElementById("rating").innerText = movieData.rating;
+            document.getElementById("poster").src = movieData.imageUrl;
+            document.getElementById("descText").value = movieData.description || "";
+            
+            const dateObj = new Date(movieData.createdDate);
+            document.getElementById("date").innerText = dateObj.toLocaleDateString('en-EN');
+
+            if (movieData.videoUrl) {
+                const watchBtn = document.getElementById("watchBtn");
+                watchBtn.href = movieData.videoUrl;
+                watchBtn.classList.remove("hidden");
+            }
+
+            const criticSection = document.getElementById('criticSection');
+            const criticComment = document.getElementById('criticComment');
+            const role = localStorage.getItem('userRole');
+
+            if (movieData.criticReview) {
+                criticComment.value = movieData.criticReview;
+                criticSection.classList.remove('hidden');
+            }
+
+            if (role === 'Critic') {
+                criticSection.classList.remove('hidden');
+                criticComment.readOnly = false;
+            } else {
+                criticComment.readOnly = true;
+                
+                const submitBtn = criticSection.querySelector('button');
+                if (submitBtn) submitBtn.classList.add('hidden');
+
+                if (!movieData.criticReview) {
+                    criticSection.classList.add('hidden');
+                }
+            }
+
+            if (role === 'Viewer' || role === 'Critic') {
+                document.getElementById('updateBtn').classList.add('hidden');
+                document.getElementById('descText').readOnly = true;
+            } else if (role === 'Creator') {
+                document.getElementById('updateBtn').classList.remove('hidden');
+                document.getElementById('descText').readOnly = false;
+            }
+
+        } catch (e) {
+            window.location.href = "index.html";
+        }
+    }
+
+    async function updateMovieData(type) {
+        if (!movieData) return;
+
+        if (type === 'desc') {
+            movieData.description = document.getElementById("descText").value;
+        } else if (type === 'review') {
+            movieData.criticReview = document.getElementById("criticComment").value;
+        }
+
+        try {
+            const res = await fetch(`${API_URL}/${movieId}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(movieData)
+            });
+
+        } catch (err) {
+        }
+    }
+
+    loadMovie();
+</script>
+</body>
+</html>

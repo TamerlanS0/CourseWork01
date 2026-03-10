@@ -1,0 +1,60 @@
+/* Bütün proyekt üçün vahid CSS faylı */
+
+body { 
+    font-family: 'Inter', sans-serif; 
+    background-color: #0f172a; 
+    color: #f8fafc;
+    margin: 0;
+}
+
+/* Giriş sahələri (Input, Select, Textarea) */
+.form-input {
+    background-color: #111827;
+    border: 1px solid #1f2937;
+    color: #f8fafc;
+    transition: border-color 0.3s;
+}
+
+.form-input:focus {
+    border-color: #38bdf8;
+    outline: none;
+}
+
+textarea { 
+    resize: none; 
+}
+
+/* Düymə Stilləri */
+.btn-submit {
+    background-color: #38bdf8;
+    color: #0f172a;
+    font-weight: 700;
+    transition: all 0.3s;
+    cursor: pointer;
+    border: none;
+}
+
+.btn-submit:hover {
+    background-color: #ffffff;
+    transform: translateY(-2px);
+}
+
+.btn-watch {
+    background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+    box-shadow: 0 4px 15px rgba(225, 29, 72, 0.4);
+    transition: all 0.3s ease;
+}
+
+/* Yardımçı Klasslar */
+.hidden { 
+    display: none !important; 
+}
+
+.movie-card {
+    transition: all 0.4s ease;
+}
+
+a {
+    transition: all 0.3s ease;
+    text-decoration: none;
+}

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Movie Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="flex items-center justify-center min-h-screen">
+    <div class="bg-[#1e293b] p-10 rounded-xl shadow-2xl w-full max-w-md border border-[#1e293b]">
+        
+        <div class="space-y-4">
+            <div>
+                <input id="log_user" type="text" placeholder="Username" class="form-input w-full p-3 rounded-lg">
+            </div>
+            <div>
+                <input id="log_pass" type="password" placeholder="Password" class="form-input w-full p-3 rounded-lg">
+            </div>
+            
+            <button onclick="handleLogin()" class="w-full bg-[#38bdf8] text-[#0f172a] font-bold py-3 rounded-lg hover:bg-white transition-all mt-4">
+                Login
+            </button>
+        </div>
+
+        <div class="mt-6 text-center">
+            <p class="text-gray-400 text-sm">
+                Don't have an account? 
+                <a href="register.html" class="text-[#38bdf8] font-bold hover:underline">
+                    Register
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        async function handleLogin() {
+            const userField = document.getElementById("log_user").value;
+            const passField = document.getElementById("log_pass").value;
+
+            if(!userField || !passField) {
+                return;
+            }
+
+            const loginData = {
+                username: userField,
+                password: passField
+            };
+
+            try {
+                const res = await fetch("https://localhost:7145/api/auth/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(loginData)
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('userId', data.userId);
+                    localStorage.setItem('username', data.username);
+                    localStorage.setItem('userEmail', data.email);
+                    localStorage.setItem('userCreatedDate', data.createdDate);
+                    localStorage.setItem('userRole', data.role);
+                    
+                    if(data.profilePic) {
+                        localStorage.setItem(`profilePic_${data.username}`, data.profilePic);
+                    }
+                    
+                    window.location.href = "index.html";
+                }
+            } catch (error) {
+                console.error("Error:", error);
+            }
+        }
+    </script>
+</body>
+</html>

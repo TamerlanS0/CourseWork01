@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Tracker Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="text-[#f8fafc] m-0 pb-[50px]">
+
+<nav class="navbar flex justify-between items-center bg-[#1e293b] py-[15px] px-[10%] border-b-2 border-[#38bdf8] mb-[30px] sticky top-0 z-[100]">
+    <div class="flex gap-[30px]">
+        <a href="index.html" class="font-bold text-[#38bdf8]">Home</a>
+        <a href="contact.html" class="font-bold opacity-70 transition-opacity hover:opacity-100 hover:text-[#38bdf8]">Contact Us</a>
+    </div>
+    
+    <div class="flex items-center space-x-6">
+        <a href="profile.html" class="flex items-center gap-2 hover:opacity-80 transition-all cursor-pointer">
+            <div id="user_circle" class="w-8 h-8 bg-[#38bdf8] rounded-full flex items-center justify-center text-[#0f172a] font-bold text-sm overflow-hidden border border-[#38bdf8]"></div>
+            <span id="nav_username" class="text-gray-300 text-sm font-medium"></span>
+        </a>
+        <button onclick="handleLogout()" class="flex items-center text-gray-400 hover:text-red-500 transition-all gap-1 group">
+            <span class="text-xs font-bold">Logout</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+        </button>
+    </div>
+</nav>
+
+<div class="container max-w-[1200px] mx-auto px-[20px]">
+    <div id="add_movie_section" class="box bg-[#1e293b] p-[25px] rounded-[12px] mb-[25px] shadow-[0_10px_30px_rgba(0,0,0,0.3)] hidden">
+        <input type="hidden" id="movieId">
+        <div class="input-grid grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-[10px] mb-[15px]">
+            <input id="title" placeholder="Film Name" class="form-input p-[12px] rounded-[6px] w-full">
+            <select id="genre" class="form-input p-[12px] rounded-[6px] w-full">
+                <option value="Comedy">Comedy</option>
+                <option value="Horror">Horror</option>
+                <option value="Thriller">Thriller</option>
+                <option value="Sci-Fi">Sci-Fi</option>
+                <option value="Drama">Drama</option>
+                <option value="Detective">Detective</option>
+                <option value="Tragedy">Tragedy</option>
+            </select>
+            <input id="year" type="number" placeholder="Year" class="form-input p-[12px] rounded-[6px] w-full">
+            <input id="rating" type="number" placeholder="Rating" class="form-input p-[12px] rounded-[6px] w-full">
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-[10px] mb-[15px]">
+            <input id="imageUrl" placeholder="Photo (URL)" class="form-input p-[12px] rounded-[6px] w-full">
+            <input id="videoUrl" placeholder="Film (URL)" class="form-input p-[12px] rounded-[6px] w-full">
+        </div>
+        
+        <button id="submitBtn" class="bg-[#38bdf8] text-[#0f172a] font-bold p-[12px] rounded-[6px] w-full transition-all hover:bg-white" onclick="handleSubmit()">Add Film</button>
+        <button id="cancelBtn" class="hidden mt-[10px] w-full text-white border border-[#444] p-[12px] rounded-[6px]" onclick="resetForm()">Cancel</button>
+    </div>
+
+    <div class="toolbar flex justify-between items-center bg-[#1e293b] p-[15px] rounded-[8px] mb-[25px] gap-[15px] flex-wrap border border-[#1f2937]">
+        <div class="flex-1 min-w-[200px]">
+            <input type="text" id="searchInput" onkeyup="getMovies()" placeholder="Search..." class="form-input w-full max-w-[300px] p-[8px_15px] rounded-[6px]">
+        </div>
+        <div class="flex gap-[15px] items-center">
+            <div>
+                <span class="text-[#94a3b8] text-[14px]">Filter:</span>
+                <select id="filterGenre" onchange="getMovies()" class="form-input p-[5px] rounded-[4px]">
+                    <option value="All">All</option>
+                    <option value="Comedy">Comedy</option>
+                    <option value="Horror">Horror</option>
+                    <option value="Thriller">Thriller</option>
+                    <option value="Sci-Fi">Sci-Fi</option>
+                    <option value="Drama">Drama</option>
+                    <option value="Detective">Detective</option>
+                    <option value="Tragedy">Tragedy</option>
+                </select>
+            </div>
+            <div>
+                <span class="text-[#94a3b8] text-[14px]">Sorting:</span>
+                <select id="sortBy" onchange="getMovies()" class="form-input p-[5px] rounded-[4px]">
+                    <option value="dateDesc">Latest</option>
+                    <option value="titleAsc">By Name</option>
+                    <option value="ratingDesc">Rating</option>
+                    <option value="favs">Favorites</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div id="movieGrid" class="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-[25px]"></div>
+</div>
+
+<script>
+    if (!localStorage.getItem('token')) {
+        window.location.href = "login.html";
+    }
+
+    const user = localStorage.getItem('username');
+    const userRole = localStorage.getItem('userRole');
+
+    window.onload = function() {
+        if (userRole === "Creator") {
+            document.getElementById('add_movie_section').classList.remove('hidden');
+        }
+        getMovies();
+    };
+
+    if(user) {
+        document.getElementById('nav_username').innerText = user;
+        const savedPic = localStorage.getItem(`profilePic_${user}`);
+        const userCircle = document.getElementById('user_circle');
+        if(savedPic && savedPic !== "null" && savedPic !== "") {
+            userCircle.innerHTML = `<img src="${savedPic}" class="w-full h-full object-cover">`;
+        } else {
+            userCircle.innerText = user.charAt(0).toUpperCase();
+        }
+    }
+
+    function handleLogout() {
+        localStorage.clear();
+        window.location.href = "login.html";
+    }
+
+    const API_URL = "https://localhost:7145/api/movies"; 
+    let isEditMode = false;
+
+    function getFavorites() { return JSON.parse(localStorage.getItem('user_favorites')) || []; }
+
+    function toggleFavorite(event, movieId) {
+        event.stopPropagation();
+        let favs = getFavorites();
+        const index = favs.indexOf(movieId);
+        if (index > -1) favs.splice(index, 1);
+        else favs.push(movieId);
+        localStorage.setItem('user_favorites', JSON.stringify(favs));
+        getMovies();
+    }
+
+    async function getMovies() {
+        try {
+            const res = await fetch(API_URL);
+            let movies = await res.json();
+            const favs = getFavorites();
+
+            const searchTerm = document.getElementById("searchInput").value.toLowerCase();
+            if (searchTerm) movies = movies.filter(m => m.title.toLowerCase().includes(searchTerm));
+
+            const genre = document.getElementById("filterGenre").value;
+            if (genre !== "All") movies = movies.filter(m => m.genre === genre);
+
+            const sort = document.getElementById("sortBy").value;
+            if (sort === "titleAsc") movies.sort((a, b) => a.title.localeCompare(b.title));
+            else if (sort === "ratingDesc") movies.sort((a, b) => b.rating - a.rating);
+            else if (sort === "favs") movies.sort((a, b) => favs.includes(b.id) - favs.includes(a.id));
+            else movies.sort((a, b) => new Date(b.createdDate) - new Date(a.createdDate));
+
+            const grid = document.getElementById("movieGrid");
+            grid.innerHTML = "";
+
+            movies.forEach(m => {
+                const isFav = favs.includes(m.id);
+                const heartSvg = `<div onclick="toggleFavorite(event, ${m.id})" class="absolute top-3 right-3 z-20 p-2 rounded-full bg-black/40 hover:bg-black/70 transition-all cursor-pointer group"><svg width="22" height="22" viewBox="0 0 24 24" fill="${isFav ? '#38bdf8' : 'none'}" stroke="${isFav ? '#38bdf8' : 'white'}" stroke-width="2.5" class="transition-transform group-hover:scale-110"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.84-8.84 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></div>`;
+                
+                // Edit və Sil düymələri yalnız Creator üçün
+                const controls = (userRole === "Creator") ? 
+                    `<div class="flex gap-[5px] justify-center mt-[10px]">
+                        <button onclick='event.stopPropagation(); startEdit(${JSON.stringify(m).replace(/'/g, "&apos;")})' class="border border-[#10b981] text-[#10b981] px-[8px] py-[4px] rounded-[4px] text-[12px] hover:bg-[#10b981] hover:text-white transition-colors">Edit</button>
+                        <button onclick="event.stopPropagation(); deleteMovie(${m.id})" class="border border-[#f43f5e] text-[#f43f5e] px-[8px] py-[4px] rounded-[4px] text-[12px] hover:bg-[#f43f5e] hover:text-white transition-colors">Remove</button>
+                    </div>` : "";
+
+                grid.innerHTML += `
+                    <div class="movie-card bg-[#1e293b] rounded-[15px] overflow-hidden border-2 border-transparent transition-all duration-400 cursor-pointer hover:-translate-y-[12px] hover:border-[#38bdf8] shadow-lg relative" onclick="window.location.href='description.html?id=${m.id}'">
+                        ${heartSvg}
+                        <img src="${m.imageUrl || 'https://via.placeholder.com/200x320'}" class="w-full h-[320px] object-cover bg-black">
+                        <div class="p-[15px] text-center">
+                            <h3 class="font-bold text-[18px] truncate">${m.title}</h3>
+                            <p class="text-[#94a3b8] text-[14px]">${m.genre} • ${m.year} <span class="bg-[#fbbf24] text-black px-[6px] py-[2px] rounded-[4px] font-bold text-[11px]">★ ${m.rating}</span></p>
+                            ${controls}
+                        </div>
+                    </div>`;
+            });
+        } catch (e) { console.error("Xəta:", e); }
+    }
+
+    async function handleSubmit() {
+        const movie = {
+            title: document.getElementById("title").value,
+            genre: document.getElementById("genre").value,
+            year: parseInt(document.getElementById("year").value) || 2024,
+            rating: parseInt(document.getElementById("rating").value) || 0,
+            imageUrl: document.getElementById("imageUrl").value,
+            videoUrl: document.getElementById("videoUrl").value 
+        };
+
+        if(isEditMode) {
+            movie.id = parseInt(document.getElementById("movieId").value);
+            await fetch(`${API_URL}/${movie.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(movie) });
+        } else {
+            const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(movie) });
+            const created = await res.json();
+            if(confirm("Əlavə edildi! Süjet yazmaq istəyirsiniz?")) window.location.href=`description.html?id=${created.id}`;
+        }
+        resetForm(); getMovies();
+    }
+
+    function startEdit(m) {
+        if(userRole !== "Creator") return;
+        isEditMode = true;
+        document.getElementById("movieId").value = m.id;
+        document.getElementById("title").value = m.title;
+        document.getElementById("genre").value = m.genre;
+        document.getElementById("year").value = m.year;
+        document.getElementById("rating").value = m.rating;
+        document.getElementById("imageUrl").value = m.imageUrl || "";
+        document.getElementById("videoUrl").value = m.videoUrl || ""; 
+        document.getElementById("submitBtn").innerText = "Save";
+        document.getElementById("cancelBtn").classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetForm() {
+        isEditMode = false;
+        document.querySelectorAll(".box input").forEach(i => i.value = "");
+        document.getElementById("submitBtn").innerText = "Add Film";
+        document.getElementById("cancelBtn").classList.add('hidden');
+    }
+
+    async function deleteMovie(id) { 
+        if(userRole !== "Creator") return;
+        await fetch(`${API_URL}/${id}`, { method: "DELETE" }); 
+        getMovies(); 
+    }
+</script>
+</body>
+</html>

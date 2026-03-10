@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register - Movie Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="flex items-center justify-center min-h-screen">
+    <div class="bg-[#1e293b] p-10 rounded-xl shadow-2xl w-full max-w-md border border-[#1e293b]">
+        
+        <div class="space-y-4">
+            <div>
+                <input id="reg_user" type="text" placeholder="Username" class="form-input w-full p-3 rounded-lg">
+            </div>
+
+            <div>
+                <input id="reg_email" type="email" placeholder="email@gmail.com" class="form-input w-full p-3 rounded-lg">
+            </div>
+
+            <div>
+                <input id="reg_pass" type="password" placeholder="Password" class="form-input w-full p-3 rounded-lg">
+            </div>
+
+            <div>
+                <select id="reg_role" class="form-input w-full p-3 rounded-lg text-gray-400">
+                    <option value="" disabled selected>Select Role</option>
+                    <option value="Viewer">Viewer</option>
+                    <option value="Creator">Creator</option>
+                    <option value="Critic">Critic</option>
+                </select>
+            </div>
+
+            <button onclick="handleRegister()" class="w-full bg-[#38bdf8] text-[#0f172a] font-bold py-3 rounded-lg hover:bg-white transition-all mt-4">Register</button>
+        </div>
+        
+        <p class="mt-6 text-center text-gray-400 text-sm">Already have an account? <a href="login.html" class="text-[#38bdf8] hover:underline font-bold">Login</a></p>
+    </div>
+
+    <script>
+        async function handleRegister() {
+            const user = {
+                username: document.getElementById("reg_user").value,
+                email: document.getElementById("reg_email").value,
+                passwordHash: document.getElementById("reg_pass").value,
+                role: document.getElementById("reg_role").value
+            };
+
+            if(!user.username || !user.email || !user.passwordHash || !user.role) {
+                return;
+            }
+
+            try {
+                const res = await fetch("https://localhost:7145/api/auth/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(user)
+                });
+
+                if (res.ok) {
+                    window.location.href = "login.html";
+                } else {
+                    const errorMsg = await res.text();
+                    console.error(errorMsg);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+</html>
